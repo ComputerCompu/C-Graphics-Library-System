@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#072a52">
+<title>المختبر التفاعلي للرسم البرمجي بلغة C++ (graphics.h)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+    --navy: #072a52;
+    --blue: #0f5298;
+    --blue-2: #1d6fd1;
+    --sky: #e6f0fa;
+    --paper: #eef4fb;
+    --line: #cfe0f3;
+    --yellow: #facc15;
+    --yellow-d: #eab308;
+    --yellow-l: #fef9c3;
+    --ink: #0f172a;
+    --muted: #475569;
+    --code-bg: #0b132b;
+
+    /* يتغير حسب الدالة المختارة */
+    --accent: #2563eb;
+    --accent-soft: #dbeafe;
+    --accent-ink: #1e40af;
+
+    --f-body: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
+    --f-head: 'Reem Kufi', 'IBM Plex Sans Arabic', 'Segoe UI', sans-serif;
+    --f-code: 'Fira Code', Consolas, 'Courier New', monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+    font-family: var(--f-body);
+    color: var(--ink);
+    line-height: 1.7;
+    min-height: 100vh;
+    background-color: var(--paper);
+    background-image:
+        linear-gradient(rgba(15, 82, 152, .06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15, 82, 152, .06) 1px, transparent 1px);
+    background-size: 28px 28px;
+    overflow-x: hidden;
+}
+body.splash-on { overflow: hidden; }
+
+button { font-family: inherit; }
+:focus-visible { outline: 3px solid var(--yellow-d); outline-offset: 2px; }
+
+/* ================= SPLASH ================= */
+#splash-screen {
+    position: fixed; inset: 0; z-index: 9999;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    direction: ltr; cursor: pointer;
+    background: linear-gradient(135deg, #061b3a 0%, #0f5298 35%, #b91c1c 70%, #1d4ed8 100%);
+    background-size: 300% 300%;
+    animation: waveGradient 4.5s ease-in-out infinite;
+    overflow: hidden;
+    transition: opacity .7s ease, visibility .7s;
+}
+@keyframes waveGradient { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+
+.pulse-core { position: relative; width: 140px; height: 140px; display: grid; place-items: center; margin-bottom: 1.5rem; z-index: 2; }
+.pulse-ring {
+    position: absolute; inset: 0;
+    border-radius: 45% 55% 52% 48% / 48% 45% 55% 52%;
+    background: radial-gradient(circle, rgba(239,68,68,.65), rgba(37,99,235,.65));
+    animation: organicPulse 2.4s cubic-bezier(.4,0,.2,1) infinite;
+}
+.pulse-ring:nth-child(2) {
+    animation-delay: .7s;
+    border-radius: 55% 45% 48% 52% / 52% 55% 45% 48%;
+    background: radial-gradient(circle, rgba(59,130,246,.7), rgba(220,38,38,.7));
+}
+@keyframes organicPulse {
+    0% { transform: scale(.85) rotate(0); opacity: .85; }
+    70% { transform: scale(1.9) rotate(120deg); opacity: 0; }
+    100% { transform: scale(2.1) rotate(180deg); opacity: 0; }
+}
+.pulse-badge {
+    position: relative; z-index: 3; width: 96px; height: 96px; border-radius: 50%;
+    background: rgba(255,255,255,.96);
+    box-shadow: 0 0 35px rgba(239,68,68,.6), 0 0 60px rgba(37,99,235,.7);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    animation: heartbeat 1.6s ease-in-out infinite;
+}
+.pulse-badge .cpp {
+    font-family: var(--f-code); font-weight: 600; font-size: 1.45rem; line-height: 1.2;
+    background: linear-gradient(90deg, #dc2626, #1d4ed8);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+.pulse-badge .sub { font-family: var(--f-code); font-size: .68rem; font-weight: 600; color: var(--navy); }
+@keyframes heartbeat { 0%,100% { transform: scale(1); } 25% { transform: scale(1.09); } 50% { transform: scale(.98); } 75% { transform: scale(1.06); } }
+
+.splash-text { position: relative; z-index: 3; color: #fff; text-align: center; padding: 0 1rem; direction: rtl; transition: opacity .6s ease, transform .6s ease; }
+.splash-text h2 { font-family: var(--f-head); font-size: clamp(1.3rem, 5vw, 1.9rem); font-weight: 700; text-shadow: 0 2px 12px rgba(0,0,0,.35); margin-bottom: .25rem; }
+.splash-text p { font-size: .95rem; color: #fef08a; font-weight: 600; }
+
+.water { position: absolute; left: 0; right: 0; top: 0; height: 100%; z-index: 4; pointer-events: none; transform: translateY(calc(100% + 70px)); transition: transform 1.2s cubic-bezier(.37,0,.63,1); }
+.wave { position: absolute; top: -58px; left: 0; width: 200%; height: 60px; animation: slosh 1.8s linear infinite; }
+@keyframes slosh { to { transform: translateX(-50%); } }
+.water-body { position: absolute; inset: 0; background: linear-gradient(180deg, #38bdf8, #7dd3fc); }
+
+#splash-screen.flowing .pulse-core,
+#splash-screen.flowing .splash-text { opacity: 0; transform: translateY(-25px) scale(.92); transition: all .6s ease; }
+#splash-screen.flowing .water { transform: translateY(0); }
+#splash-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+/* ================= APP SHELL ================= */
+.app-wrapper {
+    opacity: 0; transform: translateY(12px);
+    transition: opacity .8s cubic-bezier(.22,1,.36,1), transform .8s cubic-bezier(.22,1,.36,1);
+    min-height: 100vh; display: flex; flex-direction: column;
+}
+.app-wrapper.visible { opacity: 1; transform: none; }
+
+/* ---------- Header ---------- */
+header {
+    position: relative; overflow: hidden;
+    background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 100%);
+    color: #fff;
+    border-bottom: 4px solid var(--yellow);
+    box-shadow: 0 8px 24px -12px rgba(7,42,82,.6);
+}
+.header-inner {
+    position: relative; z-index: 1;
+    max-width: 1400px; margin: 0 auto;
+    padding: 1.1rem clamp(.9rem, 2.5vw, 1.5rem);
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .9rem 1.25rem;
+}
+.header-title { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .9rem; }
+.header-title h1 { font-family: var(--f-head); font-size: clamp(1.25rem, 3.6vw, 1.9rem); font-weight: 700; line-height: 1.3; }
+.badge {
+    background: var(--yellow); color: var(--navy);
+    padding: .2rem .7rem; border-radius: 8px;
+    font-family: var(--f-code); font-weight: 600; font-size: .88rem;
+    direction: ltr; box-shadow: 0 2px 0 rgba(0,0,0,.18);
+}
+.mode-pill {
+    background: #fff; color: var(--navy);
+    padding: .4rem 1rem; border-radius: 999px;
+    font-weight: 700; font-size: .92rem;
+    border: 2px solid var(--yellow);
+}
+.deco { position: absolute; inset-block: 0; left: 0; height: 100%; width: auto; max-width: 55%; opacity: .5; pointer-events: none; }
+.deco .d { fill: none; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.app-wrapper:not(.visible) .deco .d { stroke-dashoffset: 1; }
+.app-wrapper.visible .deco .d { animation: draw 1.8s .25s ease backwards; }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@media (max-width: 760px) { .deco { opacity: .22; } }
+
+/* ---------- Layout ---------- */
+.page {
+    flex: 1; width: 100%; max-width: 1400px; margin: 0 auto;
+    padding: 1.25rem clamp(.75rem, 2vw, 1.5rem) 2rem;
+    display: flex; flex-direction: column; gap: 1.25rem;
+}
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 1.25rem; align-items: start; }
+.col { display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; }
+@media (max-width: 1000px) {
+    .workspace { grid-template-columns: minmax(0, 1fr); }
+    .col { display: contents; }
+    .lesson { order: 1; }
+    .stage { order: 2; }
+    .codecard { order: 3; }
+}
+
+/* ---------- Cards ---------- */
+.card {
+    background: #fff; border: 1.5px solid var(--line); border-radius: 18px;
+    box-shadow: 0 14px 30px -20px rgba(7,42,82,.45);
+    overflow: hidden; min-width: 0;
+}
+.card-head {
+    background: linear-gradient(135deg, var(--blue), var(--navy));
+    color: #fff; padding: .75rem 1.1rem;
+    border-bottom: 3px solid var(--yellow);
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem .9rem;
+}
+.step { display: flex; align-items: center; gap: .6rem; font-family: var(--f-head); font-weight: 600; font-size: 1.08rem; line-height: 1.4; }
+.step b {
+    flex: none; width: 1.9rem; height: 1.9rem; border-radius: 50%;
+    background: var(--yellow); color: var(--navy);
+    display: grid; place-items: center; font-family: var(--f-code); font-size: .95rem;
+}
+.step small { font-family: var(--f-body); font-weight: 400; font-size: .82rem; color: #bcd6f5; }
+.head-tag { font-family: var(--f-code); font-size: .8rem; color: var(--yellow); direction: ltr; }
+.card-body { padding: 1.1rem; display: flex; flex-direction: column; gap: 1rem; }
+
+/* ---------- Picker ---------- */
+.picker-body { padding: 1.1rem; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1.1rem 1.5rem; }
+.group-title { font-size: .9rem; font-weight: 700; color: var(--navy); margin-bottom: .55rem; }
+.chips.funcs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .55rem; }
+.chips.projects { display: grid; grid-template-columns: 1fr; grid-auto-rows: 1fr; gap: .55rem; }
+.group.projects-wrap { border-inline-start: 2px dashed var(--line); padding-inline-start: 1.5rem; display: flex; flex-direction: column; }
+.group.projects-wrap .chips { flex: 1; }
+
+.chip {
+    --c: #2563eb; --s: #dbeafe; --i: #1e40af;
+    display: flex; align-items: center; gap: .6rem;
+    min-height: 50px; padding: .45rem .8rem;
+    background: var(--s); color: var(--i);
+    border: 2px solid transparent; border-radius: 12px;
+    font-family: var(--f-code); font-size: .84rem; font-weight: 600;
+    cursor: pointer; text-align: start;
+    transition: background .2s, border-color .2s, box-shadow .2s, transform .15s;
+}
+.chip:hover { border-color: var(--c); transform: translateY(-1px); }
+.chip svg { flex: none; width: 26px; height: 26px; color: var(--c); }
+.chip .ico { flex: none; font-size: 1.35rem; line-height: 1; }
+.chip .code { direction: ltr; unicode-bidi: isolate; overflow-wrap: anywhere; }
+.chip.ar { font-family: var(--f-body); font-weight: 700; font-size: .9rem; }
+.chip.active { background: #fff; border-color: var(--c); box-shadow: 0 0 0 3px var(--s), 0 10px 18px -12px var(--c); }
+.chip.wide { grid-column: span 2; }
+
+@media (max-width: 860px) {
+    .picker-body { grid-template-columns: minmax(0, 1fr); }
+    .group.projects-wrap { border-inline-start: 0; padding-inline-start: 0; border-top: 2px dashed var(--line); padding-top: 1rem; }
+    .chips.projects { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: auto; }
+}
+@media (max-width: 700px) {
+    .chips.funcs, .chips.projects {
+        display: flex; overflow-x: auto; gap: .5rem;
+        padding: .15rem .15rem .6rem; margin: -.15rem -.15rem 0;
+        scroll-snap-type: x proximity; scrollbar-width: thin;
+    }
+    .chip, .chip.wide { flex: 0 0 auto; scroll-snap-align: center; }
+}
+
+/* ---------- Lesson ---------- */
+.lesson {
+    background: var(--accent-soft);
+    border: 1.5px solid var(--accent);
+    border-inline-start-width: 8px;
+    border-radius: 18px;
+    padding: 1.1rem 1.2rem;
+    transition: background .3s, border-color .3s;
+}
+.lesson h3 { font-family: var(--f-head); font-size: 1.22rem; font-weight: 700; color: var(--accent-ink); line-height: 1.45; margin-bottom: .4rem; }
+.lesson p { font-size: .98rem; color: var(--ink); max-width: 70ch; }
+.syntax-box {
+    background: #fff; border: 2px solid var(--accent); color: var(--navy);
+    padding: .55rem .8rem; border-radius: 10px;
+    font-family: var(--f-code); font-size: .86rem; font-weight: 600;
+    direction: ltr; text-align: center; margin-top: .75rem; overflow-wrap: anywhere;
+}
+
+/* ---------- Stage (canvas) ---------- */
+.reset-btn {
+    background: var(--yellow); color: var(--navy);
+    border: 0; padding: .45rem .95rem; border-radius: 9px;
+    font-weight: 700; font-size: .88rem; cursor: pointer;
+    box-shadow: 0 3px 0 var(--yellow-d); transition: transform .15s, box-shadow .15s;
+}
+.reset-btn:hover { transform: translateY(-1px); }
+.reset-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--yellow-d); }
+
+.canvas-toolbar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .6rem 1rem;
+    background: var(--sky); border: 1.5px solid var(--line); padding: .55rem .8rem; border-radius: 12px;
+}
+.coords-badge {
+    font-family: var(--f-code); font-size: .88rem; font-weight: 600;
+    background: var(--navy); color: var(--yellow);
+    padding: .3rem .8rem; border-radius: 8px; direction: ltr; min-width: 9.5rem; text-align: center;
+}
+.toggle-group { display: flex; align-items: center; gap: .5rem 1.1rem; flex-wrap: wrap; }
+.toggle-label { display: flex; align-items: center; gap: .5rem; cursor: pointer; font-size: .88rem; font-weight: 600; color: var(--navy); user-select: none; min-height: 32px; }
+.toggle-label input {
+    appearance: none; -webkit-appearance: none; direction: ltr;
+    width: 40px; height: 22px; border-radius: 999px; background: #b6c5d8; position: relative; cursor: pointer; flex: none;
+    transition: background .2s;
+}
+.toggle-label input::before {
+    content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%;
+    background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .2s;
+}
+.toggle-label input:checked { background: var(--accent); }
+.toggle-label input:checked::before { transform: translateX(18px); }
+
+.canvas-wrapper {
+    background: #fff; border: 3px solid var(--accent); border-radius: 14px; overflow: hidden;
+    box-shadow: 0 0 0 4px var(--accent-soft), inset 0 2px 8px rgba(15,82,152,.08);
+    transition: border-color .3s, box-shadow .3s;
+}
+canvas { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; cursor: crosshair; touch-action: none; }
+
+/* ---------- Params ---------- */
+.params { border-top: 2px dashed var(--line); padding-top: 1rem; display: flex; flex-direction: column; gap: 1rem; }
+.params-title { font-family: var(--f-head); font-weight: 600; color: var(--navy); font-size: 1.02rem; }
+.controls-area { display: grid; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); gap: .8rem 1.4rem; }
+.control-row { display: flex; flex-direction: column; gap: .15rem; }
+.control-label { display: flex; justify-content: space-between; align-items: center; gap: .5rem; font-size: .88rem; font-weight: 600; color: var(--navy); }
+.param-name {
+    font-family: var(--f-code); font-size: .8rem; font-weight: 600; direction: ltr;
+    background: var(--accent-soft); color: var(--accent-ink); padding: .05rem .5rem; border-radius: 6px; min-width: 4.4rem; text-align: center;
+}
+
+input[type="range"] {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 30px; background: transparent; cursor: pointer; direction: ltr; --p: 0%;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+    height: 8px; border-radius: 999px;
+    background: linear-gradient(to right, var(--accent) var(--p), #d5e1ef var(--p));
+}
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 24px; height: 24px; margin-top: -8px; border-radius: 50%;
+    background: #fff; border: 4px solid var(--accent); box-shadow: 0 2px 6px rgba(7,42,82,.35);
+}
+input[type="range"]::-moz-range-track { height: 8px; border-radius: 999px; background: #d5e1ef; }
+input[type="range"]::-moz-range-progress { height: 8px; border-radius: 999px; background: var(--accent); }
+input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 4px solid var(--accent); box-shadow: 0 2px 6px rgba(7,42,82,.35); }
+
+.color-selector { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: .3rem; }
+.color-chip {
+    width: 36px; height: 36px; border-radius: 50%; border: 3px solid #fff;
+    box-shadow: 0 0 0 1.5px #b6c5d8, 0 2px 5px rgba(7,42,82,.2);
+    cursor: pointer; transition: transform .15s, box-shadow .15s;
+}
+.color-chip:hover { transform: scale(1.1); }
+.color-chip.selected { transform: scale(1.15); box-shadow: 0 0 0 3px var(--navy), 0 0 0 6px var(--yellow); }
+
+/* ---------- Code ---------- */
+.code-body { padding: 1.1rem; display: flex; flex-direction: column; gap: .8rem; }
+.live-tag { align-self: flex-start; background: var(--yellow-l); color: var(--navy); border: 1.5px solid var(--yellow-d); font-size: .82rem; font-weight: 700; padding: .2rem .7rem; border-radius: 999px; }
+.ghost-btn {
+    background: rgba(255,255,255,.14); color: #fff; border: 1.5px solid rgba(255,255,255,.5);
+    padding: .3rem .85rem; border-radius: 8px; font-weight: 600; font-size: .84rem; cursor: pointer; transition: background .2s;
+}
+.ghost-btn:hover { background: rgba(255,255,255,.26); }
+
+.editor-wrap { border-radius: 14px; overflow: hidden; border: 3px solid var(--blue); background: var(--code-bg); transition: border-color .2s, box-shadow .2s; }
+.editor-wrap:focus-within { border-color: var(--yellow); box-shadow: 0 0 0 4px rgba(250,204,21,.3); }
+.editor-tab {
+    background: #111c3d; color: #9fb3d9; direction: ltr; text-align: left;
+    padding: .4rem 1rem; font-family: var(--f-code); font-size: .8rem; border-bottom: 1px solid #1e2b55;
+    display: flex; gap: .6rem; align-items: center;
+}
+.editor-tab i { font-style: normal; color: var(--yellow); }
+.editor { position: relative; --code-fs: .92rem; }
+.code-layer {
+    font-family: var(--f-code); font-size: var(--code-fs); line-height: 1.75; letter-spacing: 0;
+    font-variant-ligatures: none; tab-size: 2; -moz-tab-size: 2;
+    padding: 1rem 1.1rem; direction: ltr; text-align: left; white-space: pre; word-spacing: 0;
+}
+#codeHighlight { position: absolute; inset: 0; margin: 0; padding-bottom: calc(1rem + 14px); overflow: hidden; pointer-events: none; color: #e8eefc; }
+.code-editor {
+    position: relative; z-index: 1; display: block; width: 100%;
+    border: 0; outline: 0; resize: none; background: transparent;
+    color: transparent; caret-color: var(--yellow); overflow: auto; scrollbar-width: thin;
+}
+.code-editor::selection { background: rgba(250,204,21,.32); color: transparent; }
+@media (max-width: 600px) { .editor { --code-fs: 16px; } }
+
+.t-cm { color: #8da0c4; font-style: italic; }
+.t-pp { color: #c4b5fd; }
+.t-str { color: #fde68a; }
+.t-num { color: #fdba74; }
+.t-kw { color: #93c5fd; font-weight: 600; }
+.t-cn { color: #67e8f9; }
+.t-fn { color: #c7d2fe; font-weight: 600; }
+.fn-setcolor, .fn-setfillstyle { color: #7dd3fc; }
+.fn-putpixel { color: #f472b6; }
+.fn-line { color: #4ade80; }
+.fn-rectangle { color: #fbbf24; }
+.fn-circle { color: #818cf8; }
+.fn-arc { color: #e879f9; }
+.fn-floodfill { color: #fb923c; }
+
+.code-status { font-size: .86rem; font-weight: 600; padding: .45rem .8rem; border-radius: 10px; background: #dcfce7; color: #14532d; border: 1.5px solid #86efac; }
+.code-status.error { background: #fee2e2; color: #7f1d1d; border-color: #fca5a5; }
+
+/* ---------- Notes ---------- */
+.notes { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: .8rem; }
+.notes li {
+    --n: #0f5298; --ns: #e6f0fa;
+    background: var(--ns); color: var(--ink);
+    border-inline-start: 6px solid var(--n);
+    padding: .7rem .95rem; border-radius: 12px; font-size: .92rem; font-weight: 500;
+}
+.notes li b { color: var(--navy); font-family: var(--f-code); direction: ltr; unicode-bidi: isolate; }
+.notes .n-x { --n: #dc2626; --ns: #fee2e2; }
+.notes .n-y { --n: #16a34a; --ns: #dcfce7; }
+.notes .n-e { --n: #d97706; --ns: #fef3c7; }
+
+@media (max-width: 480px) {
+    .card-head { padding: .65rem .85rem; }
+    .card-body, .code-body, .picker-body { padding: .85rem; }
+    .step { font-size: 1rem; }
+    .lesson { padding: .9rem 1rem; }
+    .coords-badge { min-width: 0; }
+    .canvas-toolbar { padding: .5rem .65rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+</style>
+</head>
+<body class="splash-on">
+
+<!-- Splash -->
+<div id="splash-screen" title="اضغط للتخطي">
+    <div class="pulse-core">
+        <div class="pulse-ring"></div>
+        <div class="pulse-ring"></div>
+        <div class="pulse-badge">
+            <span class="cpp">C++</span>
+            <span class="sub">graphics.h</span>
+        </div>
+    </div>
+    <div class="splash-text">
+        <h2>المختبر التفاعلي للرسم البرمجي</h2>
+        <p>جاري تهيئة شاشة الإحداثيات...</p>
+    </div>
+    <div class="water" aria-hidden="true">
+        <svg class="wave" viewBox="0 0 2400 120" preserveAspectRatio="none">
+            <path d="M0,40 C150,110 350,0 600,50 C850,100 1050,10 1200,40 C1350,110 1550,0 1800,50 C2050,100 2250,10 2400,40 L2400,120 L0,120 Z" fill="#38bdf8"></path>
+        </svg>
+        <div class="water-body"></div>
+    </div>
+</div>
+
+<div class="app-wrapper" id="appWrapper">
+    <header>
+        <svg class="deco" viewBox="0 0 330 120" preserveAspectRatio="xMinYMid meet" aria-hidden="true">
+            <circle class="d" pathLength="1" cx="268" cy="60" r="42" stroke="#facc15"/>
+            <rect class="d" pathLength="1" x="118" y="26" width="96" height="64" rx="3" stroke="#7cb4ff" transform="rotate(-6 166 58)"/>
+            <path class="d" pathLength="1" d="M18 100 L126 20" stroke="#ffffff"/>
+            <path class="d" pathLength="1" d="M222 110 a52 52 0 0 1 96 -22" stroke="#f87171"/>
+            <circle cx="18" cy="100" r="4" fill="#facc15"/>
+            <circle cx="126" cy="20" r="4" fill="#facc15"/>
+        </svg>
+        <div class="header-inner">
+            <div class="header-title">
+                <h1>المختبر التفاعلي للرسم البرمجي</h1>
+                <span class="badge">C++ &lt;graphics.h&gt;</span>
+            </div>
+            <div class="mode-pill">📖 تصميم د. ايوب كتاب</div>
+        </div>
+    </header>
+
+    <main class="page">
+
+        <!-- 1) Picker -->
+        <section class="card picker">
+            <div class="card-head">
+                <span class="step"><b>1</b>اختر الدالة أو المشروع التعليمي</span>
+                <span class="head-tag">600×400</span>
+            </div>
+            <div class="picker-body">
+                <div class="group">
+                    <div class="group-title">الدوال الأساسية (كل دالة بلون مميز):</div>
+                    <div class="chips funcs" id="funcSelector">
+                        <button type="button" class="chip func-btn ar active" data-func="coords" style="--c:#2563eb;--s:#dbeafe;--i:#1e40af">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16M4 4v16M17 1.5 20 4l-3 2.5M1.5 17 4 20l2.5-3"/></svg>
+                            <span>نظام المحاور</span>
+                        </button>
+                        <button type="button" class="chip func-btn" data-func="putpixel" style="--c:#db2777;--s:#fce7f3;--i:#9d174d">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>
+                            <span class="code">putpixel()</span>
+                        </button>
+                        <button type="button" class="chip func-btn" data-func="line" style="--c:#16a34a;--s:#dcfce7;--i:#166534">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 19 19 5"/><circle cx="5" cy="19" r="2" fill="currentColor"/><circle cx="19" cy="5" r="2" fill="currentColor"/></svg>
+                            <span class="code">line()</span>
+                        </button>
+                        <button type="button" class="chip func-btn" data-func="rectangle" style="--c:#d97706;--s:#fef3c7;--i:#92400e">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="6" width="17" height="12" rx="1"/></svg>
+                            <span class="code">rectangle()</span>
+                        </button>
+                        <button type="button" class="chip func-btn" data-func="circle" style="--c:#4f46e5;--s:#e0e7ff;--i:#3730a3">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/></svg>
+                            <span class="code">circle()</span>
+                        </button>
+                        <button type="button" class="chip func-btn" data-func="arc" style="--c:#c026d3;--s:#fae8ff;--i:#86198f">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 18a8 8 0 0 1 16 0"/><circle cx="12" cy="18" r="1.6" fill="currentColor"/></svg>
+                            <span class="code">arc()</span>
+                        </button>
+                        <button type="button" class="chip func-btn wide" data-func="floodfill" style="--c:#ea580c;--s:#ffedd5;--i:#9a3412">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="6" width="17" height="12" rx="1" fill="currentColor" fill-opacity=".3"/></svg>
+                            <span class="code">setfillstyle() &amp; floodfill()</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="group projects-wrap">
+                    <div class="group-title">أمثلة مشاريع كاملة مع الكود:</div>
+                    <div class="chips projects">
+                        <button type="button" class="chip ar proj-btn" data-func="nested_rect" style="--c:#0891b2;--s:#cffafe;--i:#155e75"><span class="ico">🔲</span><span>مستطيل داخل مستطيل</span></button>
+                        <button type="button" class="chip ar proj-btn" data-func="car" style="--c:#dc2626;--s:#fee2e2;--i:#991b1b"><span class="ico">🚗</span><span>رسم سيارة كاملة</span></button>
+                        <button type="button" class="chip ar proj-btn" data-func="full" style="--c:#7c3aed;--s:#ede9fe;--i:#5b21b6"><span class="ico">🎨</span><span>كل الأشكال معاً</span></button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="workspace">
+            <div class="col">
+                <!-- Lesson -->
+                <section class="lesson" id="lessonCard" aria-live="polite">
+                    <div id="lessonInfo"></div>
+                </section>
+
+                <!-- Code -->
+                <section class="card codecard">
+                    <div class="card-head">
+                        <span class="step">الكود البرمجي المقابل في C++</span>
+                        <button type="button" class="ghost-btn" id="copyBtn">نسخ الكود</button>
+                    </div>
+                    <div class="code-body">
+                        <span class="live-tag">✏️ عدّل القيم هنا للتنفيذ المباشر</span>
+                        <div class="editor-wrap">
+                            <div class="editor-tab"><i>●</i> main.cpp</div>
+                            <div class="editor">
+                                <pre id="codeHighlight" class="code-layer" aria-hidden="true"></pre>
+                                <textarea class="code-editor code-layer" id="liveCodeEditor" spellcheck="false" wrap="off" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="محرر كود C++" rows="8"></textarea>
+                            </div>
+                        </div>
+                        <div class="code-status" id="codeStatus" role="status" aria-live="polite">
+                            <span>✔ جاهز: يمكنك تعديل الأرقام أو الألوان داخل الكود مباشرة.</span>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Canvas + parameters -->
+            <section class="card stage">
+                <div class="card-head">
+                    <span class="step"><b>2</b>شاشة الرسم التفاعلية <small>(انقر أو اسحب على الشاشة)</small></span>
+                    <button type="button" class="reset-btn" onclick="resetCurrentFunc()">إعادة ضبط القيم ↺</button>
+                </div>
+                <div class="card-body">
+                    <div class="canvas-toolbar">
+                        <div class="coords-badge" id="mouseCoords">X: 0 , Y: 0</div>
+                        <div class="toggle-group">
+                            <label class="toggle-label">
+                                <input type="checkbox" id="toggleGrid" checked onchange="executeFromEditor()">
+                                شبكة الإحداثيات
+                            </label>
+                            <label class="toggle-label">
+                                <input type="checkbox" id="toggleHelpers" checked onchange="executeFromEditor()">
+                                نقاط التوضيح
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="canvas-wrapper">
+                        <canvas id="graphicsCanvas" width="600" height="400"></canvas>
+                    </div>
+
+                    <div class="params" id="paramsSection">
+                        <div class="params-title">تحكّم بالقيم</div>
+                        <div class="controls-area" id="controlsContainer"></div>
+                        <div class="control-row" id="colorControlGroup">
+                            <div class="control-label">
+                                <span>اللون البرمجي:</span>
+                                <span class="param-name" id="selectedColorName">RED</span>
+                            </div>
+                            <div class="color-selector" id="colorPalette"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <ul class="notes">
+            <li>نقطة الأصل <b>(0,0)</b> تقع دائماً في الزاوية العلوية اليسرى.</li>
+            <li class="n-x">محور <b>X</b> يزداد بالاتجاه نحو اليمين (0 إلى MaxX).</li>
+            <li class="n-y">محور <b>Y</b> يزداد بالاتجاه نحو الأسفل (0 إلى MaxY).</li>
+            <li class="n-e">عدّل أي رقم في <b>محرر الكود</b> وسينعكس فوراً على الشاشة.</li>
+        </ul>
+    </main>
+</div>
+
+<script>
+    // ===== Splash: نبض → ماء يرتفع → ظهور التطبيق (اضغط للتخطي) =====
+    (function () {
+        const splash = document.getElementById('splash-screen');
+        const appWrapper = document.getElementById('appWrapper');
+        let finished = false;
+        function finish() {
+            if (finished) return;
+            finished = true;
+            document.body.classList.remove('splash-on');
+            appWrapper.classList.add('visible');
+            splash.classList.add('hidden');
+            setTimeout(() => splash.remove(), 900);
+        }
+        const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduce) { setTimeout(finish, 300); return; }
+        setTimeout(() => { if (!finished) splash.classList.add('flowing'); }, 2300);
+        setTimeout(finish, 3600);
+        splash.addEventListener('click', finish);
+    })();
+
+    const canvas = document.getElementById('graphicsCanvas');
+    const ctx = canvas.getContext('2d');
+    const codeEditor = document.getElementById('liveCodeEditor');
+    const codeHighlight = document.getElementById('codeHighlight');
+    const codeStatus = document.getElementById('codeStatus');
+    const appRoot = document.getElementById('appWrapper');
+    const W = 600;
+    const H = 400;
+
+    // دقة مضاعفة لتبدو الرسوم حادة على كل الشاشات
+    const SCALE = 2;
+    canvas.width = W * SCALE;
+    canvas.height = H * SCALE;
+    ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+    ctx.direction = 'ltr';
+
+    const FONT_AR = "'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif";
+    const FONT_CODE = "'Fira Code', Consolas, monospace";
+
+    let currentFunc = 'coords';
+    let lastScrolledFunc = null;
+    let currentColor = { name: 'RED', hex: '#ef4444' };
+
+    const colorsMap = {
+        RED: '#ef4444',
+        BLUE: '#2563eb',
+        GREEN: '#16a34a',
+        MAGENTA: '#d946ef',
+        YELLOW: '#eab308',
+        CYAN: '#06b6d4',
+        BLACK: '#0f172a',
+        WHITE: '#ffffff',
+        LIGHTBLUE: '#38bdf8',
+        DARKGRAY: '#475569'
+    };
+
+    const paletteColors = [
+        { name: 'RED', hex: '#ef4444' },
+        { name: 'BLUE', hex: '#2563eb' },
+        { name: 'GREEN', hex: '#16a34a' },
+        { name: 'MAGENTA', hex: '#d946ef' },
+        { name: 'YELLOW', hex: '#eab308' },
+        { name: 'CYAN', hex: '#06b6d4' },
+        { name: 'BLACK', hex: '#0f172a' }
+    ];
+
+    // لون مميز لكل دالة (يلوّن الشرح والشاشة والمنزلقات)
+    const accents = {
+        coords:      { c: '#2563eb', s: '#dbeafe', i: '#1e40af' },
+        putpixel:    { c: '#db2777', s: '#fce7f3', i: '#9d174d' },
+        line:        { c: '#16a34a', s: '#dcfce7', i: '#166534' },
+        rectangle:   { c: '#d97706', s: '#fef3c7', i: '#92400e' },
+        circle:      { c: '#4f46e5', s: '#e0e7ff', i: '#3730a3' },
+        arc:         { c: '#c026d3', s: '#fae8ff', i: '#86198f' },
+        floodfill:   { c: '#ea580c', s: '#ffedd5', i: '#9a3412' },
+        nested_rect: { c: '#0891b2', s: '#cffafe', i: '#155e75' },
+        car:         { c: '#dc2626', s: '#fee2e2', i: '#991b1b' },
+        full:        { c: '#7c3aed', s: '#ede9fe', i: '#5b21b6' }
+    };
+
+    const state = {
+        coords: { x: 250, y: 180 },
+        putpixel: { x: 120, y: 120 },
+        line: { x1: 60, y1: 60, x2: 280, y2: 180 },
+        rectangle: { left: 80, top: 80, right: 280, bottom: 200 },
+        circle: { x: 300, y: 180, radius: 75 },
+        arc: { x: 300, y: 210, stangle: 0, endangle: 180, r: 85 },
+        floodfill: { left: 100, top: 100, right: 300, bottom: 220, seedX: 180, seedY: 160 }
+    };
+
+    const defaultState = JSON.parse(JSON.stringify(state));
+
+    const lessons = {
+        coords: {
+            title: "1. نظام الإحداثيات (Coordinate System)",
+            desc: "نقطة الأصل (0,0) تقع في الزاوية العلوية اليسرى. يزداد محور X نحو اليمين ويزداد محور Y نحو الأسفل. انقر على الشاشة أو عدّل الكود.",
+            syntax: "Origin = (0, 0) | X: 0 → MaxX | Y: 0 ↓ MaxY",
+            controls: [
+                { key: 'x', label: 'الإحداثي الأفقي (X)', min: 0, max: 600 },
+                { key: 'y', label: 'الإحداثي العمودي (Y)', min: 0, max: 400 }
+            ]
+        },
+        putpixel: {
+            title: "2. دالة رسم نقطة: putpixel()",
+            desc: "تُستخدم لإضاءة نقطة (بكسل) واحدة على الشاشة عند الإحداثيات (x, y) باللون المحدد.",
+            syntax: "putpixel(x, y, color);",
+            controls: [
+                { key: 'x', label: 'الإحداثي X', min: 10, max: 590 },
+                { key: 'y', label: 'الإحداثي Y', min: 10, max: 390 }
+            ]
+        },
+        line: {
+            title: "3. دالة رسم خط مستقيم: line()",
+            desc: "ترسم خطاً مستقيماً يصل بين نقطة البداية (x1, y1) ونقطة النهاية (x2, y2).",
+            syntax: "line(x1, y1, x2, y2);",
+            controls: [
+                { key: 'x1', label: 'بداية الخط X1', min: 10, max: 590 },
+                { key: 'y1', label: 'بداية الخط Y1', min: 10, max: 390 },
+                { key: 'x2', label: 'نهاية الخط X2', min: 10, max: 590 },
+                { key: 'y2', label: 'نهاية الخط Y2', min: 10, max: 390 }
+            ]
+        },
+        rectangle: {
+            title: "4. دالة رسم مستطيل: rectangle()",
+            desc: "ترسم مستطيلاً بمعلومية الزاوية العلوية اليسرى (left, top) والزاوية السفلية اليمنى (right, bottom).",
+            syntax: "rectangle(left, top, right, bottom);",
+            controls: [
+                { key: 'left', label: 'اليسار (left)', min: 10, max: 550 },
+                { key: 'top', label: 'الأعلى (top)', min: 10, max: 350 },
+                { key: 'right', label: 'اليمين (right)', min: 20, max: 590 },
+                { key: 'bottom', label: 'الأسفل (bottom)', min: 20, max: 390 }
+            ]
+        },
+        circle: {
+            title: "5. دالة رسم دائرة: circle()",
+            desc: "ترسم دائرة مركزها النقطة (x, y) ونصف قطرها radius.",
+            syntax: "circle(x, y, radius);",
+            controls: [
+                { key: 'x', label: 'مركز الدائرة X', min: 20, max: 580 },
+                { key: 'y', label: 'مركز الدائرة Y', min: 20, max: 380 },
+                { key: 'radius', label: 'نصف القطر (radius)', min: 10, max: 180 }
+            ]
+        },
+        arc: {
+            title: "6. دالة رسم قوس: arc()",
+            desc: "ترسم قوساً يبدأ من الزاوية stangle وينتهي عند endangle عكس عقارب الساعة.",
+            syntax: "arc(x, y, stangle, endangle, r);",
+            controls: [
+                { key: 'x', label: 'مركز القوس X', min: 50, max: 550 },
+                { key: 'y', label: 'مركز القوس Y', min: 50, max: 350 },
+                { key: 'stangle', label: 'زاوية البداية (stangle)', min: 0, max: 360 },
+                { key: 'endangle', label: 'زاوية النهاية (endangle)', min: 0, max: 360 },
+                { key: 'r', label: 'نصف القطر (r)', min: 20, max: 160 }
+            ]
+        },
+        floodfill: {
+            title: "7. دوال تلوين الأشكال: setfillstyle & floodfill",
+            desc: "تُستخدم لتعبئة شكل مغلق باللون. يجب أن تكون نقطة البذرة (x, y) داخل حدود الشكل المغلق تماماً!",
+            syntax: "setfillstyle(SOLID_FILL, color);\nfloodfill(x, y, border);",
+            controls: [
+                { key: 'seedX', label: 'نقطة التعبئة X', min: 20, max: 580 },
+                { key: 'seedY', label: 'نقطة التعبئة Y', min: 20, max: 380 }
+            ]
+        },
+        nested_rect: {
+            title: "مشروع 1: رسم مستطيل داخل مستطيل",
+            desc: "نرسم مستطيلاً خارجياً كبيراً، ثم نرسم مستطيلاً داخلياً أصغر منه بزيادة قيم (left, top) وإنقاص قيم (right, bottom). جرّب تعديل الإحداثيات في الكود!",
+            syntax: "rectangle(100, 70, 500, 330); // الخارجي\nrectangle(160, 120, 440, 280); // الداخلي",
+            controls: []
+        },
+        car: {
+            title: "مشروع 2: رسم سيارة متكاملة",
+            desc: "تطبيق عملي يدمج دالة rectangle() لهيكل السيارة وسقفها والنوافذ، ودالة circle() للعجلات، ودالة line() للطريق، مع تلوينها باستخدام floodfill().",
+            syntax: "rectangle() + circle() + line() + floodfill()",
+            controls: []
+        },
+        full: {
+            title: "مشروع 3: المثال الشامل لكل الأشكال",
+            desc: "برنامج C++ متكامل يجمع الخط والمستطيل والدائرة والقوس والمستطيل الملون والنقطة في شاشة واحدة.",
+            syntax: "initgraph() -> Drawing Functions -> getch() -> closegraph()",
+            controls: []
+        }
+    };
+
+    function init() {
+        renderColorPalette();
+        setupButtons();
+        selectFunction('coords');
+        setupCanvasInteraction();
+        setupEditorExtras();
+
+        codeEditor.addEventListener('input', () => {
+            executeFromEditor(true);
+        });
+
+        // إعادة الرسم بعد تحميل الخطوط حتى تظهر نصوص الشاشة بالخط الصحيح
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(() => executeFromEditor(false));
+        }
+    }
+
+    function renderColorPalette() {
+        const container = document.getElementById('colorPalette');
+        container.innerHTML = '';
+        paletteColors.forEach(c => {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'color-chip' + (c.name === currentColor.name ? ' selected' : '');
+            chip.style.backgroundColor = c.hex;
+            chip.title = c.name;
+            chip.setAttribute('aria-label', c.name);
+            chip.onclick = () => {
+                currentColor = c;
+                document.getElementById('selectedColorName').textContent = c.name;
+                document.querySelectorAll('.color-chip').forEach(el => el.classList.remove('selected'));
+                chip.classList.add('selected');
+                generateCodeFromState();
+                executeFromEditor(false);
+            };
+            container.appendChild(chip);
+        });
+    }
+
+    function setupButtons() {
+        document.querySelectorAll('.func-btn, .proj-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                selectFunction(btn.dataset.func);
+            });
+        });
+    }
+
+    function setSliderFill(slider) {
+        const min = parseFloat(slider.min), max = parseFloat(slider.max), v = parseFloat(slider.value);
+        const p = max > min ? ((v - min) / (max - min)) * 100 : 0;
+        slider.style.setProperty('--p', p + '%');
+    }
+
+    function applyAccent(funcName) {
+        const a = accents[funcName];
+        if (!a) return;
+        appRoot.style.setProperty('--accent', a.c);
+        appRoot.style.setProperty('--accent-soft', a.s);
+        appRoot.style.setProperty('--accent-ink', a.i);
+    }
+
+    function selectFunction(funcName) {
+        currentFunc = funcName;
+        applyAccent(funcName);
+
+        document.querySelectorAll('.func-btn, .proj-btn').forEach(b => {
+            const on = b.dataset.func === funcName;
+            b.classList.toggle('active', on);
+            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+            if (on && lastScrolledFunc !== funcName) {
+                // على الجوال: أبقِ الزر المختار ظاهراً داخل الشريط الأفقي
+                try { b.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {}
+            }
+        });
+        lastScrolledFunc = funcName;
+
+        const lesson = lessons[funcName];
+        document.getElementById('lessonInfo').innerHTML = `
+            <h3>${lesson.title}</h3>
+            <p>${lesson.desc}</p>
+            <div class="syntax-box">${lesson.syntax.replace('\n', '<br>')}</div>
+        `;
+
+        const controlsDiv = document.getElementById('controlsContainer');
+        controlsDiv.innerHTML = '';
+
+        lesson.controls.forEach(ctrl => {
+            const val = state[funcName][ctrl.key];
+            const row = document.createElement('div');
+            row.className = 'control-row';
+            row.innerHTML = `
+                <div class="control-label">
+                    <span>${ctrl.label}</span>
+                    <span class="param-name" id="val_${ctrl.key}">${ctrl.key} = ${val}</span>
+                </div>
+                <input type="range" id="slider_${ctrl.key}" min="${ctrl.min}" max="${ctrl.max}" value="${val}" aria-label="${ctrl.label}">
+            `;
+            controlsDiv.appendChild(row);
+
+            const slider = row.querySelector('input');
+            setSliderFill(slider);
+            slider.addEventListener('input', (e) => {
+                const newVal = parseInt(e.target.value);
+                state[funcName][ctrl.key] = newVal;
+                document.getElementById(`val_${ctrl.key}`).textContent = `${ctrl.key} = ${newVal}`;
+                setSliderFill(slider);
+                generateCodeFromState();
+                executeFromEditor(false);
+            });
+        });
+
+        const isProject = ['nested_rect', 'car', 'full', 'coords'].includes(funcName);
+        document.getElementById('colorControlGroup').style.display = isProject ? 'none' : 'flex';
+        // أخفِ قسم "تحكّم بالقيم" بالكامل إذا لم يكن فيه شيء
+        document.getElementById('paramsSection').style.display =
+            (lesson.controls.length === 0 && isProject) ? 'none' : 'flex';
+
+        generateCodeFromState();
+        executeFromEditor(false);
+    }
+
+    function resetCurrentFunc() {
+        if (state[currentFunc]) {
+            state[currentFunc] = JSON.parse(JSON.stringify(defaultState[currentFunc]));
+        }
+        selectFunction(currentFunc);
+    }
+
+    function generateCodeFromState() {
+        const c = currentColor.name;
+        let code = '';
+
+        if (currentFunc === 'coords') {
+            const { x, y } = state.coords;
+            code = `// نقطة الأصل (0,0) في الزاوية العلوية اليسرى\nputpixel(${x}, ${y}, RED);`;
+        } else if (currentFunc === 'putpixel') {
+            const { x, y } = state.putpixel;
+            code = `putpixel(${x}, ${y}, ${c});`;
+        } else if (currentFunc === 'line') {
+            const { x1, y1, x2, y2 } = state.line;
+            code = `setcolor(${c});\nline(${x1}, ${y1}, ${x2}, ${y2});`;
+        } else if (currentFunc === 'rectangle') {
+            const { left, top, right, bottom } = state.rectangle;
+            code = `setcolor(${c});\nrectangle(${left}, ${top}, ${right}, ${bottom});`;
+        } else if (currentFunc === 'circle') {
+            const { x, y, radius } = state.circle;
+            code = `setcolor(${c});\ncircle(${x}, ${y}, ${radius});`;
+        } else if (currentFunc === 'arc') {
+            const { x, y, stangle, endangle, r } = state.arc;
+            code = `setcolor(${c});\narc(${x}, ${y}, ${stangle}, ${endangle}, ${r});`;
+        } else if (currentFunc === 'floodfill') {
+            const { left, top, right, bottom, seedX, seedY } = state.floodfill;
+            code = `setcolor(BLACK);\nrectangle(${left}, ${top}, ${right}, ${bottom});\nsetfillstyle(SOLID_FILL, ${c});\nfloodfill(${seedX}, ${seedY}, BLACK);`;
+        } else if (currentFunc === 'nested_rect') {
+            code = `#include <graphics.h>\nvoid main() {\n  int gd = DETECT, gm;\n  initgraph(&gd, &gm, "");\n\n  // المستطيل الخارجي\n  setcolor(BLUE);\n  rectangle(100, 60, 500, 340);\n  setfillstyle(SOLID_FILL, YELLOW);\n  floodfill(110, 70, BLUE);\n\n  // المستطيل الداخلي\n  setcolor(RED);\n  rectangle(170, 120, 430, 280);\n  setfillstyle(SOLID_FILL, CYAN);\n  floodfill(200, 150, RED);\n\n  getch();\n  closegraph();\n}`;
+        } else if (currentFunc === 'car') {
+            code = `#include <graphics.h>\nvoid main() {\n  int gd = DETECT, gm;\n  initgraph(&gd, &gm, "");\n\n  // سقف السيارة\n  setcolor(BLUE);\n  rectangle(200, 110, 380, 170);\n  setfillstyle(SOLID_FILL, LIGHTBLUE);\n  floodfill(250, 140, BLUE);\n\n  // جسم السيارة السفلي\n  setcolor(BLUE);\n  rectangle(130, 170, 460, 240);\n  setfillstyle(SOLID_FILL, BLUE);\n  floodfill(200, 200, BLUE);\n\n  // العجلات\n  setcolor(BLACK);\n  circle(200, 255, 32);\n  setfillstyle(SOLID_FILL, DARKGRAY);\n  floodfill(200, 255, BLACK);\n\n  circle(390, 255, 32);\n  setfillstyle(SOLID_FILL, DARKGRAY);\n  floodfill(390, 255, BLACK);\n\n  // خط الطريق\n  setcolor(GREEN);\n  line(40, 288, 560, 288);\n\n  getch();\n  closegraph();\n}`;
+        } else if (currentFunc === 'full') {
+            code = `#include <graphics.h>\nvoid main() {\n  int gd = DETECT, gm;\n  initgraph(&gd, &gm, "");\n\n  setcolor(RED);\n  line(50, 50, 200, 50);\n\n  setcolor(BLUE);\n  rectangle(50, 80, 200, 150);\n\n  setcolor(GREEN);\n  circle(300, 120, 50);\n\n  setcolor(MAGENTA);\n  arc(450, 120, 0, 180, 50);\n\n  setcolor(BLACK);\n  rectangle(50, 180, 200, 250);\n  setfillstyle(SOLID_FILL, YELLOW);\n  floodfill(100, 200, BLACK);\n\n  putpixel(300, 200, RED);\n\n  getch();\n  closegraph();\n}`;
+        }
+
+        codeEditor.value = code;
+        syncEditorView();
+    }
+
+    // ===== محرر الكود: تلوين الصياغة + حجم تلقائي + نسخ =====
+    function escHtml(s) {
+        return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    const tokenRe = /(\/\/.*$)|(#include.*$)|("[^"\n]*")|\b(\d+)\b|\b(initgraph|closegraph|getch|setcolor|setfillstyle|floodfill|putpixel|line|rectangle|circle|arc|main)\b(?=\s*\()|\b(void|int)\b|\b([A-Z][A-Z0-9_]{2,})\b/gm;
+
+    function highlightCode(code) {
+        let out = '';
+        let last = 0;
+        code.replace(tokenRe, (m, cm, pp, str, num, fn, kw, cn, offset) => {
+            out += escHtml(code.slice(last, offset));
+            let cls;
+            if (cm) cls = 't-cm';
+            else if (pp) cls = 't-pp';
+            else if (str) cls = 't-str';
+            else if (num) cls = 't-num';
+            else if (fn) cls = 't-fn fn-' + fn;
+            else if (kw) cls = 't-kw';
+            else cls = 't-cn';
+            out += `<span class="${cls}">${escHtml(m)}</span>`;
+            last = offset + m.length;
+            return m;
+        });
+        out += escHtml(code.slice(last));
+        return out;
+    }
+
+    function syncEditorView() {
+        const lineCount = codeEditor.value.split('\n').length;
+        codeEditor.rows = Math.min(Math.max(lineCount + 1, 5), 26);
+        codeHighlight.innerHTML = highlightCode(codeEditor.value) + '\n';
+        codeHighlight.scrollTop = codeEditor.scrollTop;
+        codeHighlight.scrollLeft = codeEditor.scrollLeft;
+    }
+
+    function setupEditorExtras() {
+        codeEditor.addEventListener('input', syncEditorView);
+        codeEditor.addEventListener('scroll', () => {
+            codeHighlight.scrollTop = codeEditor.scrollTop;
+            codeHighlight.scrollLeft = codeEditor.scrollLeft;
+        });
+
+        const copyBtn = document.getElementById('copyBtn');
+        copyBtn.addEventListener('click', async () => {
+            const text = codeEditor.value;
+            let ok = false;
+            try {
+                await navigator.clipboard.writeText(text);
+                ok = true;
+            } catch (e) {
+                try {
+                    codeEditor.select();
+                    ok = document.execCommand('copy');
+                    codeEditor.setSelectionRange(0, 0);
+                } catch (e2) {}
+            }
+            copyBtn.textContent = ok ? 'تم النسخ ✓' : 'تعذّر النسخ';
+            setTimeout(() => { copyBtn.textContent = 'نسخ الكود'; }, 1600);
+        });
+    }
+
+    // ===== الرسم على الشاشة =====
+    function drawGrid() {
+        const showGrid = document.getElementById('toggleGrid').checked;
+        if (!showGrid) return;
+
+        ctx.save();
+        ctx.strokeStyle = '#dbe7f5';
+        ctx.lineWidth = 1;
+        ctx.font = `10px ${FONT_CODE}`;
+        ctx.fillStyle = '#5b6b82';
+
+        for (let x = 0; x <= W; x += 50) {
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, H);
+            ctx.stroke();
+            if (x > 0 && x < W) ctx.fillText(x, x + 3, 12);
+        }
+
+        for (let y = 0; y <= H; y += 50) {
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(W, y);
+            ctx.stroke();
+            if (y > 0 && y < H) ctx.fillText(y, 4, y - 3);
+        }
+
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(0, 0, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = `bold 12px ${FONT_CODE}`;
+        ctx.fillText('(0,0)', 8, 16);
+
+        ctx.restore();
+    }
+
+    function drawHelperPoint(x, y, label, color = '#0f5298') {
+        const showHelpers = document.getElementById('toggleHelpers').checked;
+        if (!showHelpers) return;
+
+        ctx.save();
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.font = `bold 11px ${FONT_CODE}`;
+        const offsetX = x > W - 95 ? -90 : 8;
+        const offsetY = y < 20 ? 15 : -8;
+        // هالة بيضاء خلف النص لتسهيل القراءة فوق الرسم
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#ffffff';
+        ctx.strokeText(label, x + offsetX, y + offsetY);
+        ctx.fillStyle = '#0f172a';
+        ctx.fillText(label, x + offsetX, y + offsetY);
+        ctx.restore();
+    }
+
+    function executeFromEditor(syncSliders = false) {
+        const rawCode = codeEditor.value;
+        ctx.clearRect(0, 0, W, H);
+        drawGrid();
+
+        if (currentFunc === 'coords') {
+            drawAxesGuide();
+        }
+
+        const lines = rawCode.split('\n');
+        let activeStrokeColor = currentColor.hex;
+        let activeFillColor = '#facc15';
+        const drawnShapes = [];
+        let commandCount = 0;
+
+        ctx.save();
+        ctx.lineWidth = 3;
+
+        for (let line of lines) {
+            line = line.split('//')[0].trim();
+            if (!line) continue;
+
+            let m = line.match(/setcolor\s*\(\s*([A-Z0-9_]+)\s*\)/i);
+            if (m) {
+                const cName = m[1].toUpperCase();
+                if (colorsMap[cName]) activeStrokeColor = colorsMap[cName];
+                continue;
+            }
+
+            m = line.match(/setfillstyle\s*\(\s*[A-Z0-9_]+\s*,\s*([A-Z0-9_]+)\s*\)/i);
+            if (m) {
+                const cName = m[1].toUpperCase();
+                if (colorsMap[cName]) activeFillColor = colorsMap[cName];
+                continue;
+            }
+
+            m = line.match(/putpixel\s*\(\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*([A-Z0-9_]+)\s*\)/i);
+            if (m) {
+                const x = parseInt(m[1]), y = parseInt(m[2]);
+                const cName = m[3].toUpperCase();
+                const col = colorsMap[cName] || activeStrokeColor;
+                ctx.fillStyle = col;
+                ctx.beginPath();
+                ctx.arc(x, y, 5.5, 0, Math.PI * 2);
+                ctx.fill();
+                drawHelperPoint(x, y, `(${x},${y})`, col);
+                commandCount++;
+
+                if (syncSliders && (currentFunc === 'putpixel' || currentFunc === 'coords')) {
+                    updateSliderUI('x', x);
+                    updateSliderUI('y', y);
+                }
+                continue;
+            }
+
+            m = line.match(/line\s*\(\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*\)/i);
+            if (m) {
+                const x1 = parseInt(m[1]), y1 = parseInt(m[2]), x2 = parseInt(m[3]), y2 = parseInt(m[4]);
+                ctx.strokeStyle = activeStrokeColor;
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.stroke();
+                if (!['car', 'full'].includes(currentFunc)) {
+                    drawHelperPoint(x1, y1, `(${x1},${y1})`);
+                    drawHelperPoint(x2, y2, `(${x2},${y2})`);
+                }
+                commandCount++;
+
+                if (syncSliders && currentFunc === 'line') {
+                    updateSliderUI('x1', x1); updateSliderUI('y1', y1);
+                    updateSliderUI('x2', x2); updateSliderUI('y2', y2);
+                }
+                continue;
+            }
+
+            m = line.match(/rectangle\s*\(\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*\)/i);
+            if (m) {
+                const left = parseInt(m[1]), top = parseInt(m[2]), right = parseInt(m[3]), bottom = parseInt(m[4]);
+                ctx.strokeStyle = activeStrokeColor;
+                ctx.strokeRect(left, top, right - left, bottom - top);
+                drawnShapes.push({ type: 'rect', left, top, right, bottom, stroke: activeStrokeColor });
+                if (!['car', 'full', 'nested_rect'].includes(currentFunc)) {
+                    drawHelperPoint(left, top, `(${left},${top})`);
+                    drawHelperPoint(right, bottom, `(${right},${bottom})`);
+                }
+                commandCount++;
+
+                if (syncSliders && currentFunc === 'rectangle') {
+                    updateSliderUI('left', left); updateSliderUI('top', top);
+                    updateSliderUI('right', right); updateSliderUI('bottom', bottom);
+                }
+                continue;
+            }
+
+            m = line.match(/circle\s*\(\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*\)/i);
+            if (m) {
+                const x = parseInt(m[1]), y = parseInt(m[2]), r = Math.max(1, parseInt(m[3]));
+                ctx.strokeStyle = activeStrokeColor;
+                ctx.beginPath();
+                ctx.arc(x, y, r, 0, Math.PI * 2);
+                ctx.stroke();
+                drawnShapes.push({ type: 'circle', x, y, r, stroke: activeStrokeColor });
+                if (!['car', 'full'].includes(currentFunc)) {
+                    drawHelperPoint(x, y, `(${x},${y})`, '#ef4444');
+                }
+                commandCount++;
+
+                if (syncSliders && currentFunc === 'circle') {
+                    updateSliderUI('x', x); updateSliderUI('y', y); updateSliderUI('radius', r);
+                }
+                continue;
+            }
+
+            m = line.match(/arc\s*\(\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*\)/i);
+            if (m) {
+                const x = parseInt(m[1]), y = parseInt(m[2]);
+                const stangle = parseInt(m[3]), endangle = parseInt(m[4]);
+                const r = Math.max(1, parseInt(m[5]));
+                ctx.strokeStyle = activeStrokeColor;
+                ctx.beginPath();
+                ctx.arc(x, y, r, -stangle * Math.PI / 180, -endangle * Math.PI / 180, true);
+                ctx.stroke();
+                if (currentFunc !== 'full') {
+                    drawHelperPoint(x, y, `(${x},${y})`, '#ef4444');
+                }
+                commandCount++;
+
+                if (syncSliders && currentFunc === 'arc') {
+                    updateSliderUI('x', x); updateSliderUI('y', y);
+                    updateSliderUI('stangle', stangle); updateSliderUI('endangle', endangle);
+                    updateSliderUI('r', r);
+                }
+                continue;
+            }
+
+            m = line.match(/floodfill\s*\(\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*([A-Z0-9_]+)\s*\)/i);
+            if (m) {
+                const sx = parseInt(m[1]), sy = parseInt(m[2]);
+                let filledInside = false;
+
+                for (let i = drawnShapes.length - 1; i >= 0; i--) {
+                    const sh = drawnShapes[i];
+                    if (sh.type === 'rect' && sx > sh.left && sx < sh.right && sy > sh.top && sy < sh.bottom) {
+                        ctx.fillStyle = activeFillColor;
+                        ctx.fillRect(sh.left + 1.5, sh.top + 1.5, (sh.right - sh.left) - 3, (sh.bottom - sh.top) - 3);
+                        ctx.strokeStyle = sh.stroke;
+                        ctx.strokeRect(sh.left, sh.top, sh.right - sh.left, sh.bottom - sh.top);
+                        filledInside = true;
+                        break;
+                    } else if (sh.type === 'circle' && Math.hypot(sx - sh.x, sy - sh.y) < sh.r) {
+                        ctx.fillStyle = activeFillColor;
+                        ctx.beginPath();
+                        ctx.arc(sh.x, sh.y, sh.r - 1.5, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.strokeStyle = sh.stroke;
+                        ctx.beginPath();
+                        ctx.arc(sh.x, sh.y, sh.r, 0, Math.PI * 2);
+                        ctx.stroke();
+                        filledInside = true;
+                        break;
+                    }
+                }
+
+                if (!filledInside) {
+                    ctx.fillStyle = activeFillColor + '33';
+                    ctx.fillRect(0, 0, W, H);
+                    ctx.fillStyle = '#b91c1c';
+                    ctx.font = `bold 14px ${FONT_AR}`;
+                    ctx.fillText('⚠️ تسرب اللون لأن نقطة floodfill خارج حدود الشكل!', 110, 35);
+                }
+
+                if (currentFunc === 'floodfill') {
+                    drawHelperPoint(sx, sy, `Seed(${sx},${sy})`, '#dc2626');
+                }
+                commandCount++;
+
+                if (syncSliders && currentFunc === 'floodfill') {
+                    updateSliderUI('seedX', sx); updateSliderUI('seedY', sy);
+                }
+                continue;
+            }
+        }
+
+        ctx.restore();
+
+        if (commandCount > 0) {
+            codeStatus.className = 'code-status';
+            codeStatus.innerHTML = `<span>✔ تم تنفيذ (${commandCount}) أمر رسم بنجاح على الشاشة.</span>`;
+        } else {
+            codeStatus.className = 'code-status error';
+            codeStatus.innerHTML = `<span>⚠️ تأكد من كتابة صيغة الدالة بشكل صحيح (مثال: rectangle(80, 80, 280, 200);).</span>`;
+        }
+    }
+
+    function updateSliderUI(key, val) {
+        if (state[currentFunc] && state[currentFunc][key] !== undefined) {
+            state[currentFunc][key] = val;
+            const slider = document.getElementById(`slider_${key}`);
+            const label = document.getElementById(`val_${key}`);
+            if (slider) { slider.value = val; setSliderFill(slider); }
+            if (label) label.textContent = `${key} = ${val}`;
+        }
+    }
+
+    function drawAxesGuide() {
+        const { x, y } = state.coords;
+        ctx.save();
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(0, 2); ctx.lineTo(W - 10, 2); ctx.stroke();
+        ctx.fillStyle = '#ef4444';
+        ctx.font = `bold 13px ${FONT_AR}`;
+        ctx.fillText('محور X يزداد لليمين →', 240, 24);
+
+        ctx.strokeStyle = '#16a34a';
+        ctx.beginPath(); ctx.moveTo(2, 0); ctx.lineTo(2, H - 10); ctx.stroke();
+        ctx.fillStyle = '#16a34a';
+        ctx.fillText('↓ محور Y يزداد للأسفل', 12, 200);
+
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = '#0f5298';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(x, 0); ctx.lineTo(x, y);
+        ctx.moveTo(0, y); ctx.lineTo(x, y);
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    function setupCanvasInteraction() {
+        let isDragging = false;
+
+        function getCanvasCoords(e) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = W / rect.width;
+            const scaleY = H / rect.height;
+            return {
+                x: Math.max(0, Math.min(W, Math.round((e.clientX - rect.left) * scaleX))),
+                y: Math.max(0, Math.min(H, Math.round((e.clientY - rect.top) * scaleY)))
+            };
+        }
+
+        function handlePointerAction(e) {
+            const { x, y } = getCanvasCoords(e);
+            document.getElementById('mouseCoords').textContent = `X: ${x} , Y: ${y}`;
+
+            if (!isDragging || ['nested_rect', 'car', 'full'].includes(currentFunc)) return;
+
+            if (['coords', 'putpixel', 'circle', 'arc'].includes(currentFunc)) {
+                state[currentFunc].x = x;
+                state[currentFunc].y = y;
+                selectFunction(currentFunc);
+            } else if (currentFunc === 'line') {
+                state.line.x2 = x;
+                state.line.y2 = y;
+                selectFunction('line');
+            } else if (currentFunc === 'rectangle') {
+                state.rectangle.right = Math.max(state.rectangle.left + 20, x);
+                state.rectangle.bottom = Math.max(state.rectangle.top + 20, y);
+                selectFunction('rectangle');
+            } else if (currentFunc === 'floodfill') {
+                state.floodfill.seedX = x;
+                state.floodfill.seedY = y;
+                selectFunction('floodfill');
+            }
+        }
+
+        // Pointer Events: تعمل بنفس الطريقة مع الماوس واللمس والقلم
+        canvas.addEventListener('pointerdown', (e) => {
+            isDragging = true;
+            try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+            handlePointerAction(e);
+        });
+        canvas.addEventListener('pointermove', handlePointerAction);
+        const stopDrag = () => { isDragging = false; };
+        window.addEventListener('pointerup', stopDrag);
+        window.addEventListener('pointercancel', stopDrag);
+    }
+
+    init();
+</script>
+</body>
+</html>
